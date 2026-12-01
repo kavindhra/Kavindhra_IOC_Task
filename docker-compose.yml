@@ -1,33 +1,46 @@
+
 services:
   mysql:
     image: mysql:8.4
+    container_name: opspulse-mysql
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: opspulse
-      MYSQL_ROOT_PASSWORD: root
-    ports: ["3307:3306"]
-    volumes: [opspulse_data:/var/lib/mysql]
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-local-dev-password-change-me}
+    ports:
+      - "3307:3306"
+    volumes:
+      - opspulse_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD","mysqladmin","ping","-h","localhost","-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-local-dev-password-change-me}"]
       interval: 5s
       timeout: 5s
       retries: 20
+
   backend:
     build: ./backend
+    container_name: opspulse-backend
+    restart: unless-stopped
     environment:
       DB_URL: jdbc:mysql://mysql:3306/opspulse?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: root
-      DB_PASSWORD: root
-      JWT_SECRET: local-docker-secret-change-before-deployment-1234567890
-      FRONTEND_ORIGIN: http://localhost:3000
-    ports: ["8080:8080"]
+      DB_PASSWORD: ${DB_PASSWORD:-local-dev-password-change-me}
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-before-deployment-1234567890}
+      FRONTEND_ORIGIN: http://localhost:3001
+    ports:
+      - "8080:8080"
     depends_on:
-      mysql: {condition: service_healthy}
+      mysql:
+        condition: service_healthy
+
   frontend:
-    build:
-      context: ./frontend
-      args:
-        VITE_API_URL: http://localhost:8080/api
-    ports: ["3000:80"]
-    depends_on: [backend]
+    build: ./frontend
+    container_name: opspulse-frontend
+    restart: unless-stopped
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+
 volumes:
   opspulse_data:
