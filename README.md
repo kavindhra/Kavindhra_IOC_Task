@@ -4,7 +4,7 @@ A full-stack IT service management and incident-tracking starter project.
 
 ## Stack
 - Frontend: React + Vite + Axios
-- Backend: Java 17, Spring Boot 3.4.5, Spring Web, Spring Data JPA, Spring Security
+- Backend: Java 25, Spring Boot 3.5.16, Spring Web, Spring Data JPA, Spring Security
 - Security: BCrypt password hashing, JWT bearer authentication, role-based endpoint protection
 - Database: MySQL 8
 - DevOps: Dockerfiles, Docker Compose, GitHub Actions CI workflow, Spring Boot Actuator
@@ -23,7 +23,7 @@ A full-stack IT service management and incident-tracking starter project.
 ## Run locally (without Docker)
 
 ### 1. Requirements
-- Java 17+
+- Java 25+
 - Maven 3.9+
 - Node.js 20+
 - MySQL 8+

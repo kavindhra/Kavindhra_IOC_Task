@@ -1,7 +1,7 @@
 OPSPULSE — QUICK START
 
 1) Extract this ZIP.
-2) Install Java 17, Maven, Node.js 20, and Docker Desktop (recommended).
+2) Install Java 25, Maven, Node.js 20, and Docker Desktop (recommended).
 3) Open a terminal in the extracted OpsPulse folder.
 4) Run: docker compose up --build
 5) Open: http://localhost:3000

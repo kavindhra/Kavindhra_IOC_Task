@@ -1,5 +1,11 @@
+
 package com.opspulse.config;
+
 import com.opspulse.security.*;
+
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.security.authentication.*;
@@ -14,25 +20,121 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.*;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.*;
+
 import java.util.List;
+
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
-    @Value("${app.cors.allowed-origin}") private String origin;
-    @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
-    @Bean AuthenticationProvider authenticationProvider(UserDetailsService uds,PasswordEncoder pe){
-        DaoAuthenticationProvider p=new DaoAuthenticationProvider(); p.setUserDetailsService(uds); p.setPasswordEncoder(pe); return p;
+
+    @Value("${app.cors.allowed-origin}")
+    private String origin;
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
-    @Bean AuthenticationManager authenticationManager(AuthenticationConfiguration c)throws Exception{return c.getAuthenticationManager();}
-    @Bean SecurityFilterChain filterChain(HttpSecurity http,JwtFilter jwt,AuthenticationProvider provider)throws Exception{
-        return http.csrf(csrf->csrf.disable()).cors(cors->{}).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-          .authenticationProvider(provider).authorizeHttpRequests(a->a
-            .requestMatchers("/api/auth/**","/actuator/health").permitAll()
-            .anyRequest().authenticated())
-          .addFilterBefore(jwt,UsernamePasswordAuthenticationFilter.class).build();
+
+    @Bean
+    AuthenticationProvider authenticationProvider(
+            UserDetailsService uds,
+            PasswordEncoder pe) {
+
+        DaoAuthenticationProvider p = new DaoAuthenticationProvider();
+        p.setUserDetailsService(uds);
+        p.setPasswordEncoder(pe);
+
+        return p;
     }
-    @Bean CorsConfigurationSource corsConfigurationSource(){
-        CorsConfiguration c=new CorsConfiguration(); c.setAllowedOrigins(List.of(origin)); c.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS")); c.setAllowedHeaders(List.of("Authorization","Content-Type")); c.setAllowCredentials(true);
-        UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource(); s.registerCorsConfiguration("/**",c); return s;
+
+    @Bean
+    AuthenticationManager authenticationManager(
+            AuthenticationConfiguration c) throws Exception {
+
+        return c.getAuthenticationManager();
+    }
+
+    @Bean
+    SecurityFilterChain filterChain(
+            HttpSecurity http,
+            JwtFilter jwt,
+            AuthenticationProvider provider) throws Exception {
+
+        return http
+            .csrf(csrf -> csrf.disable())
+
+            .cors(cors -> {})
+
+            .sessionManagement(s ->
+                s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+            .authenticationProvider(provider)
+
+            .authorizeHttpRequests(a -> a
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers(
+                    "/api/auth/**",
+                    "/actuator/health"
+                ).permitAll()
+                .anyRequest().authenticated()
+            )
+
+            .exceptionHandling(e -> e
+
+                .authenticationEntryPoint((request, response, exception) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+
+                    response.getWriter().write(
+                        "{\"error\":\"Authentication required\"}"
+                    );
+                })
+
+                .accessDeniedHandler((request, response, exception) -> {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+
+                    response.getWriter().write(
+                        "{\"error\":\"Access denied: Admin role required\"}"
+                    );
+                })
+            )
+
+            .addFilterBefore(
+                jwt,
+                UsernamePasswordAuthenticationFilter.class
+            )
+
+            .build();
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration c = new CorsConfiguration();
+
+        c.setAllowedOrigins(List.of(origin));
+
+        c.setAllowedMethods(List.of(
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "OPTIONS"
+        ));
+
+        c.setAllowedHeaders(List.of(
+            "Authorization",
+            "Content-Type"
+        ));
+
+        c.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource s =
+            new UrlBasedCorsConfigurationSource();
+
+        s.registerCorsConfiguration("/**", c);
+
+        return s;
     }
 }
