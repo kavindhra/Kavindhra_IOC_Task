@@ -1,0 +1,18 @@
+OPSPULSE — QUICK START
+
+1) Extract this ZIP.
+2) Install Java 17, Maven, Node.js 20, and Docker Desktop (recommended).
+3) Open a terminal in the extracted OpsPulse folder.
+4) Run: docker compose up --build
+5) Open: http://localhost:3000
+6) Register a user. The UI will connect to the backend API.
+7) To promote the first account to admin:
+   docker compose exec mysql mysql -uroot -proot opspulse
+   UPDATE users SET role='ADMIN' WHERE email='your-email@example.com';
+8) Log out and log in again to refresh the JWT role claim.
+9) For API testing, import docs/OpsPulse-Postman-Collection.json into Postman.
+
+For non-Docker setup and troubleshooting, read README.md.
+
+Important: Docker Compose uses demo credentials and a development JWT secret.
+Never deploy these defaults publicly. Change all secrets and configure HTTPS before deployment.
