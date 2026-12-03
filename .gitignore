@@ -6,3 +6,7 @@ dist/
 .vscode/
 *.iml
 .DS_Store
+
+opspulse-mysql-backup.tar.gz
+
+*mysql-backup*.tar.gz*

@@ -27,8 +27,8 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("${app.cors.allowed-origin}")
-    private String origin;
+    @Value("${app.cors.allowed-origins:http://localhost:3001,http://localhost:5173}")
+    private List<String> origins;
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -74,7 +74,8 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(
                     "/api/auth/**",
-                    "/actuator/health"
+                    "/actuator/health",
+                    "/actuator/info"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
@@ -113,7 +114,7 @@ public class SecurityConfig {
 
         CorsConfiguration c = new CorsConfiguration();
 
-        c.setAllowedOrigins(List.of(origin));
+        c.setAllowedOrigins(origins);
 
         c.setAllowedMethods(List.of(
             "GET",

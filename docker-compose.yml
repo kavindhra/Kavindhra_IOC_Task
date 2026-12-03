@@ -27,6 +27,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-local-dev-password-change-me}
       JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-before-deployment-1234567890}
       FRONTEND_ORIGIN: http://localhost:3001
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
     ports:
       - "8080:8080"
     depends_on:
