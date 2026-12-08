@@ -27,7 +27,7 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("${app.cors.allowed-origins:http://localhost:3001,http://localhost:5173}")
+    @Value("${FRONTEND_ORIGIN:http://localhost:3001,http://localhost:5173}")
     private List<String> origins;
 
     @Bean
